@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#120b16" />
+  <meta name="description" content="A private, adaptive conversation game for couples." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Deeper Together" />
+  <title>Deeper Together</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #0d0710;
+  --panel: rgba(31, 19, 34, 0.74);
+  --panel-strong: rgba(36, 21, 40, 0.92);
+  --border: rgba(255, 255, 255, 0.1);
+  --text: #fbf4f7;
+  --muted: #b9aab8;
+  --rose: #f6a6bd;
+  --rose-strong: #ff7fa5;
+  --wine: #8d3158;
+  --gold: #e8c898;
+  --success: #9ed4b7;
+  --danger: #ff9b9b;
+  --shadow: 0 30px 90px rgba(0, 0, 0, 0.42);
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 18% 5%, rgba(116, 33, 72, 0.25), transparent 34%),
+    radial-gradient(circle at 88% 88%, rgba(113, 64, 120, 0.18), transparent 36%),
+    linear-gradient(145deg, #0b060d 0%, #160b17 48%, #0c0710 100%);
+}
+
+button, input, textarea { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
+}
+
+.ambient {
+  position: fixed;
+  width: 420px;
+  height: 420px;
+  border-radius: 999px;
+  filter: blur(100px);
+  opacity: 0.17;
+  pointer-events: none;
+}
+.ambient-one { left: -160px; top: 25%; background: #f06391; }
+.ambient-two { right: -190px; bottom: -80px; background: #9e70d2; }
+
+.shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.brandbar {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: inline-flex;
+  gap: 11px;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #28121d;
+  background: linear-gradient(145deg, #ffe6ee, #f59fbb);
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+  box-shadow: 0 10px 25px rgba(246, 166, 189, 0.22);
+}
+.connection-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.connection-pill span { width: 7px; height: 7px; border-radius: 50%; background: #e6b35e; }
+.connection-pill.online span { background: var(--success); box-shadow: 0 0 12px var(--success); }
+.connection-pill.offline span { background: var(--danger); }
+
+.view { padding: 32px 0 70px; }
+.hidden { display: none !important; }
+.landing-view {
+  min-height: calc(100dvh - 82px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.72fr);
+  gap: clamp(42px, 7vw, 100px);
+  align-items: center;
+  padding-top: 4vh;
+  padding-bottom: 10vh;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--rose);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+h1, h2, h3, p { overflow-wrap: anywhere; }
+h1 {
+  margin: 0;
+  max-width: 760px;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(48px, 7vw, 86px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+h1 em { color: var(--rose); font-weight: 600; }
+.hero-text {
+  max-width: 610px;
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: clamp(17px, 2vw, 20px);
+  line-height: 1.65;
+}
+.trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+.trust-row span, .lock-badge {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  color: #d9cdd6;
+  font-size: 12px;
+}
+
+.glass-card {
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg, rgba(40, 23, 43, 0.82), rgba(24, 14, 27, 0.72));
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+.entry-card { padding: 18px; border-radius: 26px; }
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(0,0,0,0.2);
+}
+.tab {
+  border: 0;
+  border-radius: 11px;
+  padding: 12px 10px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 700;
+}
+.tab.active { color: var(--text); background: rgba(255,255,255,0.08); }
+.form-panel { display: none; gap: 17px; padding: 22px 4px 4px; }
+.form-panel.active { display: grid; }
+label { color: #ddd1da; font-size: 13px; font-weight: 700; }
+input, textarea {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(6, 3, 8, 0.4);
+  color: var(--text);
+  padding: 14px 15px;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+input:hover, textarea:hover, input:focus, textarea:focus { border-color: rgba(246,166,189,0.5); background: rgba(7,3,9,0.58); }
+input::placeholder, textarea::placeholder { color: #756975; }
+.code-input { text-transform: uppercase; letter-spacing: 0.22em; font-weight: 800; }
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.check-row input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--rose-strong); flex: 0 0 auto; }
+.mature-confirmation { font-size: 12px; }
+.primary-button, .secondary-button, .danger-button {
+  border: 0;
+  border-radius: 14px;
+  min-height: 50px;
+  padding: 13px 18px;
+  cursor: pointer;
+  font-weight: 800;
+  transition: transform 150ms ease, filter 150ms ease, opacity 150ms ease;
+}
+.primary-button {
+  color: #2a111c;
+  background: linear-gradient(135deg, #ffd7e3, #f58bab);
+  box-shadow: 0 15px 30px rgba(185, 63, 101, 0.22);
+}
+.secondary-button { background: rgba(255,255,255,0.09); border: 1px solid var(--border); }
+.danger-button { background: rgba(255, 109, 125, 0.1); border: 1px solid rgba(255, 137, 149, 0.25); color: #ffc7cf; }
+.primary-button:hover, .secondary-button:hover, .danger-button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.primary-button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.75fr) minmax(0, 1.25fr);
+  gap: 24px;
+  padding-top: 4vh;
+}
+.room-card, .setup-card { border-radius: 26px; padding: clamp(24px, 4vw, 38px); }
+.room-card h2, .setup-card h3, .profile-panel h3 { margin: 0; font-family: "Playfair Display", serif; font-size: 30px; }
+.room-code {
+  width: 100%;
+  margin: 28px 0 14px;
+  border: 1px dashed rgba(246,166,189,0.45);
+  border-radius: 18px;
+  padding: 20px;
+  background: rgba(246,166,189,0.06);
+  cursor: pointer;
+}
+.room-code span { display: block; color: var(--rose); font-size: clamp(38px, 7vw, 58px); font-weight: 800; letter-spacing: 0.18em; text-indent: 0.18em; }
+.room-code small { color: var(--muted); }
+.muted { color: var(--muted); }
+.center { text-align: center; }
+.player-list { display: grid; gap: 10px; margin-top: 26px; }
+.player-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 15px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.035);
+}
+.player-card strong { display: block; }
+.player-card small { color: var(--muted); }
+.player-status { width: 9px; height: 9px; border-radius: 50%; background: var(--success); box-shadow: 0 0 12px rgba(158,212,183,0.5); }
+.player-status.away { background: #8f7d8e; box-shadow: none; }
+.section-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+.consent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 25px 0; }
+.toggle-card {
+  min-height: 132px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255,255,255,0.035);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  cursor: pointer;
+}
+.toggle-card strong { display: block; color: var(--text); font-size: 15px; }
+.toggle-card small { display: block; color: var(--muted); line-height: 1.48; margin-top: 6px; font-weight: 500; }
+.toggle-card input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: #4c3f4c;
+  position: relative;
+  transition: background 160ms ease;
+}
+.toggle::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: #f7eff4;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: transform 160ms ease;
+}
+.toggle-card input:checked + .toggle { background: var(--wine); }
+.toggle-card input:checked + .toggle::after { transform: translateX(18px); }
+hr { border: 0; border-top: 1px solid var(--border); margin: 26px 0; }
+.settings-label { color: var(--text); font-size: 13px; font-weight: 800; }
+.level-options { display: flex; flex-wrap: wrap; gap: 9px; margin: 13px 0 18px; }
+.level-options label {
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.035);
+  cursor: pointer;
+  font-weight: 600;
+}
+.level-options input { width: auto; margin: 0 5px 0 0; accent-color: var(--rose-strong); }
+.lobby-actions { margin-top: 26px; }
+.lobby-actions .primary-button { width: 100%; }
+.lobby-actions p { font-size: 13px; }
+
+.game-topbar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 18px; }
+.round-label { color: var(--rose); font-weight: 800; margin-right: 12px; }
+.mini-code, .text-button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--muted);
+}
+.mini-code { border: 1px solid var(--border); border-radius: 999px; padding: 8px 12px; background: rgba(255,255,255,0.035); }
+.text-button { text-decoration: underline; text-underline-offset: 4px; font-size: 12px; }
+.game-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.55fr); gap: 22px; align-items: start; }
+.question-card { min-height: 570px; border-radius: 28px; padding: clamp(24px, 5vw, 54px); display: flex; flex-direction: column; }
+.question-meta { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+.level-badge { color: #26121a; background: linear-gradient(135deg, #f8d8e2, #e6bd94); border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 800; }
+.question-card h2 {
+  margin: clamp(36px, 7vh, 72px) 0 32px;
+  max-width: 850px;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(34px, 5.5vw, 62px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.answer-box textarea { min-height: 140px; resize: vertical; line-height: 1.55; }
+.answer-actions { display: flex; gap: 10px; margin-top: 12px; }
+.answer-actions button { flex: 1; }
+.waiting-state { margin-top: auto; display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.pulse-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--rose); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(.8);opacity:.45} 50%{transform:scale(1.12);opacity:1} }
+.profile-panel { border-radius: 24px; padding: 26px; }
+.profile-panel h3 { font-size: 25px; }
+.profile-panel > .muted { line-height: 1.55; font-size: 13px; }
+.theme-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+.theme-chip { padding: 8px 10px; border-radius: 999px; background: rgba(246,166,189,0.09); border: 1px solid rgba(246,166,189,0.16); color: #f6c4d3; font-size: 12px; text-transform: capitalize; }
+.empty-theme { color: #766a76; font-size: 12px; line-height: 1.5; }
+.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stats-row div { padding: 13px; border: 1px solid var(--border); border-radius: 13px; background: rgba(255,255,255,0.03); }
+.stats-row strong { display: block; font-size: 23px; }
+.stats-row span { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+
+.challenge-box, .reveal-box {
+  padding: 18px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03);
+  border-radius: 17px;
+}
+.challenge-box p, .reveal-box p { margin-top: 0; color: var(--muted); }
+.challenge-actions, .feedback-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.reveal-list { display: grid; gap: 12px; margin-bottom: 22px; }
+.reveal-answer { padding: 16px; border-radius: 14px; background: rgba(0,0,0,0.19); }
+.reveal-answer strong { color: var(--rose); display: block; margin-bottom: 7px; }
+.reveal-answer p { color: var(--text); margin: 0; line-height: 1.55; white-space: pre-wrap; }
+.feedback-title { margin: 0 0 10px; font-size: 13px; }
+.feedback-actions { grid-template-columns: repeat(3, 1fr); }
+.feedback-button { border: 1px solid var(--border); background: rgba(255,255,255,0.04); border-radius: 12px; min-height: 44px; cursor: pointer; }
+.feedback-button:hover { background: rgba(255,255,255,0.08); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 18px);
+  z-index: 20;
+  max-width: min(430px, calc(100% - 32px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f5e7ed;
+  color: #26131b;
+  font-weight: 700;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 880px) {
+  .landing-view, .lobby-grid, .game-layout { grid-template-columns: 1fr; }
+  .landing-view { padding-top: 24px; gap: 44px; }
+  h1 { font-size: clamp(48px, 13vw, 72px); }
+  .hero-copy { text-align: center; }
+  .hero-text { margin-left: auto; margin-right: auto; }
+  .trust-row { justify-content: center; }
+  .lobby-grid { padding-top: 10px; }
+  .profile-panel { order: -1; }
+  .question-card { min-height: 520px; }
+}
+
+@media (max-width: 580px) {
+  .shell { width: min(100% - 22px, 1180px); }
+  .brandbar { height: 66px; }
+  .brand > span:last-child { display: none; }
+  .view { padding-top: 18px; }
+  .landing-view { min-height: calc(100dvh - 66px); align-items: start; padding-top: 6vh; }
+  .entry-card { border-radius: 22px; }
+  .consent-grid { grid-template-columns: 1fr; }
+  .section-heading { display: block; }
+  .lock-badge { display: inline-block; margin-top: 10px; }
+  .room-card, .setup-card { padding: 22px; }
+  .question-card { padding: 23px; min-height: calc(100dvh - 125px); border-radius: 22px; }
+  .question-card h2 { margin-top: 44px; font-size: clamp(33px, 10vw, 46px); }
+  .game-topbar { margin-top: 0; }
+  .game-layout { gap: 12px; }
+  .profile-panel { display: none; }
+  .answer-actions, .challenge-actions { grid-template-columns: 1fr; display: grid; }
+  .feedback-actions { grid-template-columns: 1fr; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <main class="shell">
+    <header class="brandbar">
+      <a class="brand" href="./" aria-label="Deeper Together home">
+        <span class="brand-mark">D</span>
+        <span>Deeper Together</span>
+      </a>
+      <div id="connectionPill" class="connection-pill"><span></span> Connecting</div>
+    </header>
+
+    <section id="landingView" class="view landing-view">
+      <div class="hero-copy">
+        <p class="eyebrow">A private game for two</p>
+        <h1>Stop making small talk.<br /><em>Learn each other again.</em></h1>
+        <p class="hero-text">Two phones. One synchronized room. Every answer quietly shapes the questions that come next.</p>
+        <div class="trust-row">
+          <span>Direct phone connection</span>
+          <span>Mutual consent</span>
+          <span>Adaptive prompts</span>
+        </div>
+      </div>
+
+      <div class="entry-card glass-card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="create" type="button">Create a room</button>
+          <button class="tab" data-tab="join" type="button">Join a room</button>
+        </div>
+
+        <form id="createForm" class="form-panel active" autocomplete="off">
+          <label>
+            Your name
+            <input id="createName" maxlength="28" placeholder="Matthew" required />
+          </label>
+          <label>
+            Name this relationship
+            <input id="relationshipLabel" maxlength="48" placeholder="Matthew + Gabriela" />
+          </label>
+          <label class="check-row mature-confirmation">
+            <input id="createAdult" type="checkbox" />
+            <span>I confirm I am 18+ and understand mature modes are optional.</span>
+          </label>
+          <button class="primary-button" type="submit">Create private room</button>
+        </form>
+
+        <form id="joinForm" class="form-panel" autocomplete="off">
+          <label>
+            Your name
+            <input id="joinName" maxlength="28" placeholder="Gabriela" required />
+          </label>
+          <label>
+            Room code
+            <input id="joinCode" class="code-input" maxlength="5" placeholder="ABCDE" required autocapitalize="characters" />
+          </label>
+          <label class="check-row mature-confirmation">
+            <input id="joinAdult" type="checkbox" />
+            <span>I confirm I am 18+ and understand mature modes are optional.</span>
+          </label>
+          <button class="primary-button" type="submit">Join partner</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="lobbyView" class="view hidden">
+      <div class="lobby-grid">
+        <div class="glass-card room-card">
+          <p class="eyebrow">Your private room</p>
+          <h2 id="lobbyLabel">Our relationship</h2>
+          <button id="copyCodeButton" class="room-code" type="button" aria-label="Copy room code">
+            <span id="roomCode">-----</span>
+            <small>Tap to copy</small>
+          </button>
+          <p class="muted center">Open this website on your partner’s phone and enter the code. Your answers are sent directly between your devices.</p>
+          <div id="playerList" class="player-list"></div>
+        </div>
+
+        <div class="glass-card setup-card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Before you begin</p>
+              <h3>Choose your boundaries</h3>
+            </div>
+            <span class="lock-badge">Each phone decides</span>
+          </div>
+
+          <div class="consent-grid">
+            <label class="toggle-card">
+              <div>
+                <strong>Sexy Deep</strong>
+                <small>Raunchier questions about desire, fantasies and intimacy.</small>
+              </div>
+              <input id="consentSexy" type="checkbox" />
+              <span class="toggle"></span>
+            </label>
+            <label class="toggle-card">
+              <div>
+                <strong>Intimate actions</strong>
+                <small>Optional physical, sexy prompts. Either person can skip instantly.</small>
+              </div>
+              <input id="consentChallenges" type="checkbox" />
+              <span class="toggle"></span>
+            </label>
+          </div>
+
+          <div id="hostSettings" class="host-settings hidden">
+            <hr />
+            <p class="settings-label">Host game mix</p>
+            <div class="level-options">
+              <label><input type="checkbox" value="warm" checked /> Warm Up</label>
+              <label><input type="checkbox" value="deep" checked /> Deep</label>
+              <label><input type="checkbox" value="deeper" checked /> Deeper</label>
+              <label><input type="checkbox" value="sexy" /> Sexy Deep</label>
+            </div>
+            <label class="check-row">
+              <input id="hostChallenges" type="checkbox" />
+              <span>Mix intimate action cards into the session</span>
+            </label>
+          </div>
+
+          <div class="lobby-actions">
+            <button id="startGameButton" class="primary-button" type="button">Start when both are ready</button>
+            <p id="lobbyStatus" class="muted center">Waiting for your partner…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameView" class="view hidden">
+      <div class="game-topbar">
+        <div>
+          <span id="roundLabel" class="round-label">Round 1</span>
+          <span id="gameRoomLabel" class="muted"></span>
+        </div>
+        <button id="gameCodeButton" class="mini-code" type="button">Room -----</button>
+      </div>
+
+      <div class="game-layout">
+        <article class="question-card glass-card">
+          <div class="question-meta">
+            <span id="levelBadge" class="level-badge">Warm Up</span>
+            <button id="skipButton" class="text-button" type="button">Skip—no explanation</button>
+          </div>
+          <h2 id="promptText">Question loading…</h2>
+          <div id="questionInteraction"></div>
+          <div id="waitingState" class="waiting-state hidden">
+            <div class="pulse-dot"></div>
+            <p id="waitingText">Waiting for your partner…</p>
+          </div>
+        </article>
+
+        <aside class="profile-panel glass-card">
+          <p class="eyebrow">The game is learning</p>
+          <h3>Your connection map</h3>
+          <p class="muted">Themes rise when you engage, answer fully, or ask for more questions like them.</p>
+          <div id="themeChips" class="theme-chips">
+            <span class="empty-theme">Play a few rounds to reveal your themes.</span>
+          </div>
+          <div class="stats-row">
+            <div><strong id="roundsPlayed">0</strong><span>learned rounds</span></div>
+            <div><strong id="skipsCount">0</strong><span>respected skips</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script>
+window.PROMPTS = [
+  // Warm Up
+  { id: 'w1', level: 'warm', type: 'write', tags: ['fun', 'memory'], text: 'What small moment with me has made you smile recently?' },
+  { id: 'w2', level: 'warm', type: 'write', tags: ['personality', 'appreciation'], text: 'What is one quality of mine that you think other people underestimate?' },
+  { id: 'w3', level: 'warm', type: 'write', tags: ['future', 'adventure'], text: 'What would our perfect spontaneous day look like from morning to night?' },
+  { id: 'w4', level: 'warm', type: 'write', tags: ['memory', 'romance'], text: 'What was your first “I really like this person” moment with me?' },
+  { id: 'w5', level: 'warm', type: 'write', tags: ['humor', 'personality'], text: 'What is something I do that is unintentionally funny?' },
+  { id: 'w6', level: 'warm', type: 'write', tags: ['food', 'lifestyle'], text: 'What meal, drink, or place instantly feels like “us”?' },
+  { id: 'w7', level: 'warm', type: 'write', tags: ['affection', 'appreciation'], text: 'What kind of compliment from me lands the deepest?' },
+  { id: 'w8', level: 'warm', type: 'write', tags: ['travel', 'future'], text: 'Where would you take me for a surprise 48-hour trip?' },
+  { id: 'w9', level: 'warm', type: 'write', tags: ['habits', 'connection'], text: 'Which everyday routine would you genuinely miss if we stopped doing it?' },
+  { id: 'w10', level: 'warm', type: 'write', tags: ['play', 'compatibility'], text: 'What harmless competition between us would you secretly love to win?' },
+  { id: 'w11', level: 'warm', type: 'write', tags: ['music', 'memory'], text: 'Which song belongs on the soundtrack of our relationship, and why?' },
+  { id: 'w12', level: 'warm', type: 'write', tags: ['date', 'romance'], text: 'What is one date idea we keep talking about but have not actually done?' },
+
+  // Deep
+  { id: 'd1', level: 'deep', type: 'write', tags: ['communication', 'needs'], text: 'When you are stressed, what do you wish I understood without you having to explain it?' },
+  { id: 'd2', level: 'deep', type: 'write', tags: ['love', 'affection'], text: 'What makes you feel most emotionally chosen by me?' },
+  { id: 'd3', level: 'deep', type: 'write', tags: ['conflict', 'communication'], text: 'During disagreements, what helps you feel safe enough to stay open?' },
+  { id: 'd4', level: 'deep', type: 'write', tags: ['growth', 'support'], text: 'What goal of yours deserves more support from me right now?' },
+  { id: 'd5', level: 'deep', type: 'write', tags: ['family', 'history'], text: 'What did your family teach you about love that you want to keep—and what do you want to change?' },
+  { id: 'd6', level: 'deep', type: 'write', tags: ['fear', 'vulnerability'], text: 'What relationship fear is hardest for you to admit out loud?' },
+  { id: 'd7', level: 'deep', type: 'write', tags: ['trust', 'security'], text: 'What is something I do that makes it easier for you to trust me?' },
+  { id: 'd8', level: 'deep', type: 'write', tags: ['future', 'values'], text: 'What do you hope never changes about us, even as our life changes?' },
+  { id: 'd9', level: 'deep', type: 'write', tags: ['money', 'future'], text: 'What does financial security as a couple mean to you emotionally—not just numerically?' },
+  { id: 'd10', level: 'deep', type: 'write', tags: ['independence', 'needs'], text: 'Where do you need more independence inside our relationship?' },
+  { id: 'd11', level: 'deep', type: 'write', tags: ['repair', 'conflict'], text: 'What does a sincere apology look and feel like to you?' },
+  { id: 'd12', level: 'deep', type: 'write', tags: ['appreciation', 'growth'], text: 'How have I positively changed since we first met?' },
+
+  // Deeper
+  { id: 'dd1', level: 'deeper', type: 'write', tags: ['identity', 'vulnerability'], text: 'What part of yourself are you still learning how to accept?' },
+  { id: 'dd2', level: 'deeper', type: 'write', tags: ['resentment', 'repair'], text: 'Is there a small resentment we should clear before it becomes a large one?' },
+  { id: 'dd3', level: 'deeper', type: 'write', tags: ['commitment', 'future'], text: 'What does choosing each other repeatedly look like in ordinary life?' },
+  { id: 'dd4', level: 'deeper', type: 'write', tags: ['shame', 'trust'], text: 'What is something you fear I might judge you for, even if I never have?' },
+  { id: 'dd5', level: 'deeper', type: 'write', tags: ['needs', 'honesty'], text: 'What need have you been minimizing because you do not want to seem difficult?' },
+  { id: 'dd6', level: 'deeper', type: 'write', tags: ['past', 'healing'], text: 'What past experience still shapes how you react to love today?' },
+  { id: 'dd7', level: 'deeper', type: 'write', tags: ['conflict', 'patterns'], text: 'What negative pattern are we most at risk of repeating if we stop paying attention?' },
+  { id: 'dd8', level: 'deeper', type: 'write', tags: ['future', 'sacrifice'], text: 'What sacrifice for our future would feel meaningful—and what sacrifice would create resentment?' },
+  { id: 'dd9', level: 'deeper', type: 'write', tags: ['grief', 'support'], text: 'When life hurts, how do you want me to show up even when I cannot fix it?' },
+  { id: 'dd10', level: 'deeper', type: 'write', tags: ['truth', 'growth'], text: 'What truth about our relationship would help us grow, even if it is uncomfortable?' },
+  { id: 'dd11', level: 'deeper', type: 'write', tags: ['identity', 'future'], text: 'Who do you want to become beside me over the next five years?' },
+  { id: 'dd12', level: 'deeper', type: 'write', tags: ['love', 'legacy'], text: 'What do you hope our relationship teaches the people closest to us about love?' },
+
+  // Sexy Deep — for consenting adults only
+  { id: 's1', level: 'sexy', type: 'write', tags: ['desire', 'communication'], text: 'What makes you feel most sexually desired by me?' },
+  { id: 's2', level: 'sexy', type: 'write', tags: ['fantasy', 'trust'], text: 'What fantasy have you been curious to tell me about but have not found the right moment?' },
+  { id: 's3', level: 'sexy', type: 'write', tags: ['turnons', 'desire'], text: 'What is something I do—intentionally or not—that instantly turns you on?' },
+  { id: 's4', level: 'sexy', type: 'write', tags: ['initiation', 'communication'], text: 'How would you ideally like me to initiate intimacy when you are in the mood?' },
+  { id: 's5', level: 'sexy', type: 'write', tags: ['boundaries', 'trust'], text: 'What is one sexual boundary that helps you feel safer and more open?' },
+  { id: 's6', level: 'sexy', type: 'write', tags: ['novelty', 'fantasy'], text: 'What is one new thing you would genuinely enjoy trying together?' },
+  { id: 's7', level: 'sexy', type: 'write', tags: ['touch', 'desire'], text: 'Where or how would you like me to touch you more often?' },
+  { id: 's8', level: 'sexy', type: 'write', tags: ['confidence', 'body'], text: 'What makes you feel hottest and most confident around me?' },
+  { id: 's9', level: 'sexy', type: 'write', tags: ['frequency', 'needs'], text: 'What would make our intimate life feel more satisfying without turning it into pressure?' },
+  { id: 's10', level: 'sexy', type: 'write', tags: ['memory', 'desire'], text: 'Which intimate memory between us do you replay most often?' },
+  { id: 's11', level: 'sexy', type: 'write', tags: ['words', 'turnons'], text: 'What words, compliments, or tone make you feel especially wanted?' },
+  { id: 's12', level: 'sexy', type: 'write', tags: ['setting', 'fantasy'], text: 'What setting or atmosphere would make a night together feel irresistibly sexy?' },
+  { id: 's13', level: 'sexy', type: 'write', tags: ['control', 'trust'], text: 'Do you prefer taking the lead, giving up control, or switching—and what makes that enjoyable for you?' },
+  { id: 's14', level: 'sexy', type: 'write', tags: ['anticipation', 'desire'], text: 'What kind of teasing or anticipation would you like more of before intimacy?' },
+  { id: 's15', level: 'sexy', type: 'write', tags: ['honesty', 'pleasure'], text: 'What is one thing you wish we talked about more openly regarding pleasure?' },
+  { id: 's16', level: 'sexy', type: 'write', tags: ['outfit', 'desire'], text: 'What outfit or look of mine would you love to see on a private date night?' },
+
+  // Intimate physical challenges — always optional, skip without explanation
+  { id: 'c1', level: 'challenge', type: 'challenge', tags: ['kissing', 'affection'], text: 'Kiss slowly for 60 seconds with no talking.' },
+  { id: 'c2', level: 'challenge', type: 'challenge', tags: ['touch', 'relaxation'], text: 'Give each other a two-minute shoulder, back, or thigh massage—your partner chooses the area.' },
+  { id: 'c3', level: 'challenge', type: 'challenge', tags: ['desire', 'words'], text: 'Whisper three specific things you find irresistible about each other.' },
+  { id: 'c4', level: 'challenge', type: 'challenge', tags: ['kissing', 'anticipation'], text: 'Choose one place you want to kiss your partner, ask permission, then take your time.' },
+  { id: 'c5', level: 'challenge', type: 'challenge', tags: ['eyecontact', 'kissing'], text: 'Hold eye contact for 20 seconds, then make out for one minute.' },
+  { id: 'c6', level: 'challenge', type: 'challenge', tags: ['touch', 'communication'], text: 'Take turns guiding your partner’s hands over your clothes to show what feels good.' },
+  { id: 'c7', level: 'challenge', type: 'challenge', tags: ['dance', 'desire'], text: 'Play one song and slow dance body-to-body until it ends.' },
+  { id: 'c8', level: 'challenge', type: 'challenge', tags: ['anticipation', 'kissing'], text: 'Spend one minute kissing everywhere except the lips.' },
+  { id: 'c9', level: 'challenge', type: 'challenge', tags: ['consent', 'novelty'], text: 'Each name one intimate action you want right now. Choose one only if both genuinely want it.' },
+  { id: 'c10', level: 'challenge', type: 'challenge', tags: ['touch', 'anticipation'], text: 'Trace your fingertips slowly from your partner’s shoulders to their waist, then switch.' },
+  { id: 'c11', level: 'challenge', type: 'challenge', tags: ['desire', 'outfit'], text: 'If both want to, remove one nonessential layer of clothing for the next three rounds.' },
+  { id: 'c12', level: 'challenge', type: 'challenge', tags: ['words', 'kissing'], text: 'Tell your partner exactly how you want to be kissed, then let them follow your directions.' },
+
+  { id: 's17', level: 'sexy', type: 'write', tags: ['desire', 'honesty'], text: 'What is the dirtiest thought you have had about me recently?' },
+  { id: 's18', level: 'sexy', type: 'write', tags: ['fantasy', 'setting'], text: 'Describe the private date-night scenario that would make it hardest to keep your hands off me.' },
+  { id: 's19', level: 'sexy', type: 'write', tags: ['words', 'desire'], text: 'What would you want me to whisper in your ear when things are getting heated?' },
+  { id: 's20', level: 'sexy', type: 'write', tags: ['touch', 'pleasure'], text: 'What kind of touch makes you lose focus the fastest?' },
+  { id: 's21', level: 'sexy', type: 'write', tags: ['initiation', 'fantasy'], text: 'If you could script exactly how I seduce you tonight, how would it begin?' },
+  { id: 's22', level: 'sexy', type: 'write', tags: ['control', 'desire'], text: 'What is one way you would enjoy being more dominant—or more submissive—with me?' },
+  { id: 's23', level: 'sexy', type: 'write', tags: ['novelty', 'honesty'], text: 'What part of our sex life would you like us to be less polite and more honest about?' },
+  { id: 's24', level: 'sexy', type: 'write', tags: ['anticipation', 'pleasure'], text: 'What is your ideal slow build from the first touch until neither of us wants to stop?' },
+  { id: 's25', level: 'sexy', type: 'write', tags: ['memory', 'turnons'], text: 'What is the hottest thing I have ever done when I did not realize how much it affected you?' },
+  { id: 's26', level: 'sexy', type: 'write', tags: ['fantasy', 'boundaries'], text: 'Name one fantasy that sounds exciting in theory, and what boundaries would make it feel safe in real life.' },
+
+  { id: 'c13', level: 'challenge', type: 'challenge', tags: ['kissing', 'desire'], text: 'Make out for 90 seconds while one partner sits on the other’s lap—only if that feels comfortable for both.' },
+  { id: 'c14', level: 'challenge', type: 'challenge', tags: ['touch', 'communication'], text: 'Over clothing, guide your partner’s hand to one place you want more attention, then switch.' },
+  { id: 'c15', level: 'challenge', type: 'challenge', tags: ['kissing', 'anticipation'], text: 'Take turns giving one specific instruction for how and where you want to be kissed.' },
+  { id: 'c16', level: 'challenge', type: 'challenge', tags: ['outfit', 'desire'], text: 'Choose one item of clothing each to remove—only if both of you genuinely want to.' },
+  { id: 'c17', level: 'challenge', type: 'challenge', tags: ['kissing', 'touch'], text: 'Spend one minute kissing your partner’s neck and shoulders, then switch.' },
+  { id: 'c18', level: 'challenge', type: 'challenge', tags: ['words', 'fantasy'], text: 'Whisper one specific thing you want to do together later tonight. Your partner may say yes, maybe, or no.' },
+  { id: 'c19', level: 'challenge', type: 'challenge', tags: ['anticipation', 'consent'], text: 'One partner closes their eyes while the other gives five slow kisses in mutually agreed places, then switch.' },
+  { id: 'c20', level: 'challenge', type: 'challenge', tags: ['touch', 'desire'], text: 'Set a two-minute timer and take turns showing—over clothing—exactly how you like to be touched.' },
+];
+
+  </script>
+  <script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const views = { landing: $('landingView'), lobby: $('lobbyView'), game: $('gameView') };
+  const prompts = Array.isArray(window.PROMPTS) ? window.PROMPTS : [];
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const peerPrefix = 'deeper-together-room-';
+  const profileKey = 'deeper-together-adaptive-profile-v2';
+  const detailsKey = 'deeper-together-player-details-v2';
+
+  let role = null;
+  let peer = null;
+  let partnerConnection = null;
+  let roomState = null;
+  let lastPublicState = null;
+  let toastTimer = null;
+  let createRetryCount = 0;
+  let joinTimeout = null;
+
+  function showView(name) {
+    Object.entries(views).forEach(([key, element]) => element.classList.toggle('hidden', key !== name));
+  }
+
+  function toast(message) {
+    const el = $('toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  function updateConnection(status) {
+    const pill = $('connectionPill');
+    pill.classList.remove('online', 'offline');
+    const labels = {
+      online: role === 'host' && !partnerConnection?.open ? 'Room ready' : 'Connected',
+      offline: 'Disconnected',
+      connecting: 'Connecting'
+    };
+    if (status === 'online') pill.classList.add('online');
+    if (status === 'offline') pill.classList.add('offline');
+    pill.innerHTML = `<span></span> ${labels[status] || labels.connecting}`;
+  }
+
+  function cleanText(value, max = 500) {
+    return String(value ?? '')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+      .trim()
+      .slice(0, max);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>'"]/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;'
+    })[char]);
+  }
+
+  function randomCode() {
+    let value = '';
+    for (let i = 0; i < 5; i += 1) value += alphabet[Math.floor(Math.random() * alphabet.length)];
+    return value;
+  }
+
+  function hostPeerId(code) {
+    return `${peerPrefix}${String(code).toLowerCase()}`;
+  }
+
+  function loadProfile() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(profileKey));
+      if (saved && typeof saved === 'object') {
+        return {
+          tagScores: saved.tagScores || {},
+          roundsPlayed: Number(saved.roundsPlayed || 0),
+          skips: Number(saved.skips || 0)
+        };
+      }
+    } catch { /* use default */ }
+    return { tagScores: {}, roundsPlayed: 0, skips: 0 };
+  }
+
+  function saveProfile() {
+    if (!roomState?.profile) return;
+    localStorage.setItem(profileKey, JSON.stringify(roomState.profile));
+  }
+
+  function savePlayerDetails(details) {
+    localStorage.setItem(detailsKey, JSON.stringify(details));
+  }
+
+  function loadPlayerDetails() {
+    try { return JSON.parse(localStorage.getItem(detailsKey)) || {}; }
+    catch { return {}; }
+  }
+
+  function newRoom(code, name, label, adultConfirmed) {
+    return {
+      code,
+      label: cleanText(label, 48) || 'Our relationship',
+      phase: 'lobby',
+      round: 0,
+      currentPrompt: null,
+      players: {
+        host: {
+          id: 'host', name: cleanText(name, 28) || 'Player 1', isHost: true,
+          adultConfirmed: Boolean(adultConfirmed), connected: true,
+          consent: { sexy: false, challenges: false }
+        }
+      },
+      settings: { levels: ['warm', 'deep', 'deeper'], intimateChallenges: false },
+      answers: {},
+      feedback: {},
+      challengeConsent: {},
+      challengeReady: false,
+      usedPromptIds: [],
+      profile: loadProfile()
+    };
+  }
+
+  function destroyPeer() {
+    clearTimeout(joinTimeout);
+    joinTimeout = null;
+    try { partnerConnection?.close(); } catch { /* no-op */ }
+    try { peer?.destroy(); } catch { /* no-op */ }
+    partnerConnection = null;
+    peer = null;
+  }
+
+  function resetToLanding(message) {
+    destroyPeer();
+    role = null;
+    roomState = null;
+    lastPublicState = null;
+    updateConnection('offline');
+    showView('landing');
+    if (message) toast(message);
+  }
+
+  function getPlayer(playerId) {
+    return roomState?.players?.[playerId] || null;
+  }
+
+  function activePlayers() {
+    return Object.values(roomState?.players || {});
+  }
+
+  function bothPlayersConnected() {
+    const players = activePlayers();
+    return players.length === 2 && players.every((player) => player.connected);
+  }
+
+  function bothConsent(key) {
+    const players = activePlayers();
+    return players.length === 2 && players.every((player) => player.adultConfirmed && player.consent[key] === true);
+  }
+
+  function levelLabel(level) {
+    return ({ warm: 'Warm Up', deep: 'Deep', deeper: 'Deeper', sexy: 'Sexy Deep', challenge: 'Intimate Challenge' })[level] || level;
+  }
+
+  function getTopThemes() {
+    return Object.entries(roomState.profile.tagScores || {})
+      .sort((a, b) => b[1] - a[1])
+      .filter(([, score]) => score > 0.1)
+      .slice(0, 5)
+      .map(([tag, score]) => ({ tag, score: Math.round(score * 10) / 10 }));
+  }
+
+  function chooseTargetLevel() {
+    const allowed = roomState.settings.levels.filter((level) => {
+      if (level === 'sexy') return bothConsent('sexy');
+      return ['warm', 'deep', 'deeper'].includes(level);
+    });
+    if (!allowed.length) return 'warm';
+    const progression = roomState.round < 3
+      ? ['warm']
+      : roomState.round < 7
+        ? ['deep', 'warm']
+        : roomState.round < 11
+          ? ['deeper', 'deep']
+          : ['sexy', 'deeper', 'deep', 'warm'];
+    return progression.find((level) => allowed.includes(level)) || allowed[Math.floor(Math.random() * allowed.length)];
+  }
+
+  function weightedChoice(items, scoreFn) {
+    const weights = items.map((item) => Math.max(0.05, scoreFn(item)));
+    let cursor = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
+    for (let i = 0; i < items.length; i += 1) {
+      cursor -= weights[i];
+      if (cursor <= 0) return items[i];
+    }
+    return items[items.length - 1];
+  }
+
+  function selectPrompt() {
+    const challengeAllowed = roomState.settings.intimateChallenges && bothConsent('challenges');
+    const targetLevel = challengeAllowed && roomState.round >= 2 && Math.random() < 0.2
+      ? 'challenge'
+      : chooseTargetLevel();
+    const used = new Set(roomState.usedPromptIds);
+    let candidates = prompts.filter((prompt) => prompt.level === targetLevel && !used.has(prompt.id));
+    if (!candidates.length) {
+      roomState.usedPromptIds = roomState.usedPromptIds.filter((id) => !prompts.some((prompt) => prompt.id === id && prompt.level === targetLevel));
+      candidates = prompts.filter((prompt) => prompt.level === targetLevel);
+    }
+    if (!candidates.length) throw new Error('No prompts are available for this level.');
+    const selected = weightedChoice(candidates, (prompt) => {
+      const affinity = prompt.tags.reduce((sum, tag) => sum + Number(roomState.profile.tagScores[tag] || 0), 0) / Math.max(1, prompt.tags.length);
+      return (1 + Math.max(-0.8, affinity) * 0.3) * (0.85 + Math.random() * 0.35);
+    });
+    roomState.usedPromptIds.push(selected.id);
+    return selected;
+  }
+
+  function initializeRound() {
+    roomState.currentPrompt = selectPrompt();
+    roomState.phase = 'question';
+    roomState.answers = {};
+    roomState.feedback = {};
+    roomState.challengeConsent = {};
+    roomState.challengeReady = false;
+    roomState.round += 1;
+  }
+
+  function updateProfileFromRound() {
+    const prompt = roomState.currentPrompt;
+    if (!prompt) return;
+    const values = Object.values(roomState.feedback).map((value) => Number(value || 0));
+    const averageFeedback = values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
+    const lengths = Object.values(roomState.answers).map((answer) => cleanText(answer, 500).length);
+    const engagement = lengths.reduce((sum, value) => sum + value, 0) / Math.max(1, lengths.length);
+    const engagementBoost = Math.min(0.35, engagement / 500);
+    prompt.tags.forEach((tag) => {
+      const previous = Number(roomState.profile.tagScores[tag] || 0);
+      roomState.profile.tagScores[tag] = Math.max(-2, Math.min(6, previous + averageFeedback * 0.7 + engagementBoost));
+    });
+    roomState.profile.roundsPlayed += 1;
+    saveProfile();
+  }
+
+  function applySkipPenalty() {
+    const prompt = roomState.currentPrompt;
+    if (!prompt) return;
+    prompt.tags.forEach((tag) => {
+      roomState.profile.tagScores[tag] = Math.max(-2, Number(roomState.profile.tagScores[tag] || 0) - 0.35);
+    });
+    roomState.profile.skips += 1;
+    saveProfile();
+  }
+
+  function ownStateFor(playerId) {
+    const player = getPlayer(playerId);
+    return player ? {
+      name: player.name,
+      isHost: player.isHost,
+      consent: { ...player.consent },
+      answered: Object.prototype.hasOwnProperty.call(roomState.answers, playerId),
+      feedbackSubmitted: Object.prototype.hasOwnProperty.call(roomState.feedback, playerId),
+      challengeResponse: Object.prototype.hasOwnProperty.call(roomState.challengeConsent, playerId)
+        ? roomState.challengeConsent[playerId]
+        : null
+    } : null;
+  }
+
+  function publicStateFor(playerId) {
+    const revealed = roomState.phase === 'reveal';
+    return {
+      code: roomState.code,
+      label: roomState.label,
+      phase: roomState.phase,
+      round: roomState.round,
+      players: activePlayers().map((player) => ({
+        name: player.name,
+        isHost: player.isHost,
+        connected: player.connected,
+        consent: { ...player.consent }
+      })),
+      settings: { levels: [...roomState.settings.levels], intimateChallenges: roomState.settings.intimateChallenges },
+      currentPrompt: roomState.currentPrompt ? {
+        id: roomState.currentPrompt.id,
+        level: roomState.currentPrompt.level,
+        levelLabel: levelLabel(roomState.currentPrompt.level),
+        type: roomState.currentPrompt.type,
+        text: roomState.currentPrompt.text,
+        tags: [...roomState.currentPrompt.tags]
+      } : null,
+      own: ownStateFor(playerId),
+      answeredCount: Object.keys(roomState.answers).length,
+      feedbackCount: Object.keys(roomState.feedback).length,
+      challengeReady: roomState.challengeReady,
+      challengeAcceptedCount: Object.values(roomState.challengeConsent).filter(Boolean).length,
+      revealedAnswers: revealed
+        ? activePlayers().map((player) => ({ name: player.name, answer: roomState.answers[player.id] || 'Ready to discuss out loud' }))
+        : [],
+      topThemes: getTopThemes(),
+      stats: { roundsPlayed: roomState.profile.roundsPlayed, skips: roomState.profile.skips }
+    };
+  }
+
+  function sendToGuest(payload) {
+    if (partnerConnection?.open) partnerConnection.send(payload);
+  }
+
+  function broadcast() {
+    if (role !== 'host' || !roomState) return;
+    lastPublicState = publicStateFor('host');
+    render(lastPublicState);
+    if (getPlayer('guest')) sendToGuest({ type: 'state', state: publicStateFor('guest') });
+  }
+
+  function processAction(playerId, action, payload = {}) {
+    if (role !== 'host' || !roomState) return;
+    const player = getPlayer(playerId);
+    if (!player) throw new Error('Player is not connected.');
+
+    switch (action) {
+      case 'consent:update': {
+        const wantsSexy = Boolean(payload.sexy);
+        const wantsChallenges = Boolean(payload.challenges);
+        if ((wantsSexy || wantsChallenges) && !player.adultConfirmed) {
+          throw new Error('Confirm that you are 18+ before enabling mature modes.');
+        }
+        player.consent.sexy = wantsSexy;
+        player.consent.challenges = wantsChallenges;
+        break;
+      }
+      case 'settings:update': {
+        if (!player.isHost || roomState.phase !== 'lobby') throw new Error('Only the host can change lobby settings.');
+        const requested = Array.isArray(payload.levels) ? payload.levels : [];
+        const allowed = requested.filter((level) => ['warm', 'deep', 'deeper', 'sexy'].includes(level));
+        roomState.settings.levels = [...new Set(allowed.length ? allowed : ['warm', 'deep', 'deeper'])];
+        roomState.settings.intimateChallenges = Boolean(payload.intimateChallenges);
+        break;
+      }
+      case 'game:start': {
+        if (!player.isHost) throw new Error('Only the host can start the game.');
+        if (!bothPlayersConnected()) throw new Error('Both players need to be connected first.');
+        if (roomState.settings.levels.includes('sexy') && !bothConsent('sexy')) {
+          roomState.settings.levels = roomState.settings.levels.filter((level) => level !== 'sexy');
+        }
+        if (roomState.settings.intimateChallenges && !bothConsent('challenges')) {
+          roomState.settings.intimateChallenges = false;
+        }
+        initializeRound();
+        break;
+      }
+      case 'answer:submit': {
+        if (roomState.phase !== 'question' || !roomState.currentPrompt) throw new Error('There is no active question.');
+        if (Object.prototype.hasOwnProperty.call(roomState.answers, playerId)) break;
+        if (roomState.currentPrompt.type === 'challenge' && !roomState.challengeReady) {
+          throw new Error('Both players must opt in first.');
+        }
+        const answer = cleanText(payload.answer, 500);
+        roomState.answers[playerId] = roomState.currentPrompt.type === 'challenge'
+          ? 'Completed together'
+          : answer || 'Ready to discuss out loud';
+        if (Object.keys(roomState.answers).length >= 2) roomState.phase = 'reveal';
+        break;
+      }
+      case 'challenge:respond': {
+        if (roomState.phase !== 'question' || roomState.currentPrompt?.type !== 'challenge') {
+          throw new Error('There is no active challenge.');
+        }
+        const accepted = Boolean(payload.accepted);
+        roomState.challengeConsent[playerId] = accepted;
+        if (!accepted) {
+          applySkipPenalty();
+          initializeRound();
+        } else if (Object.values(roomState.challengeConsent).filter(Boolean).length >= 2) {
+          roomState.challengeReady = true;
+        }
+        break;
+      }
+      case 'round:skip': {
+        if (roomState.phase === 'lobby') throw new Error('The game has not started.');
+        applySkipPenalty();
+        initializeRound();
+        break;
+      }
+      case 'feedback:submit': {
+        if (roomState.phase !== 'reveal' || !roomState.currentPrompt) throw new Error('Finish the round first.');
+        if (Object.prototype.hasOwnProperty.call(roomState.feedback, playerId)) break;
+        roomState.feedback[playerId] = Math.max(-1, Math.min(1, Number(payload.value) || 0));
+        if (Object.keys(roomState.feedback).length >= 2) {
+          updateProfileFromRound();
+          initializeRound();
+        }
+        break;
+      }
+      default:
+        throw new Error('Unknown action.');
+    }
+    broadcast();
+  }
+
+  function dispatch(action, payload = {}) {
+    if (role === 'host') {
+      try { processAction('host', action, payload); }
+      catch (error) { toast(error.message); broadcast(); }
+      return;
+    }
+    if (role === 'guest' && partnerConnection?.open) {
+      partnerConnection.send({ type: 'action', action, payload });
+      return;
+    }
+    toast('Your partner connection is not active.');
+  }
+
+  function attachHostConnection(conn) {
+    conn.on('open', () => {
+      if (getPlayer('guest')?.connected) {
+        conn.send({ type: 'error', message: 'This room already has two connected players.' });
+        conn.close();
+        return;
+      }
+      partnerConnection = conn;
+      const metadata = conn.metadata || {};
+      roomState.players.guest = {
+        id: 'guest',
+        name: cleanText(metadata.name, 28) || 'Player 2',
+        isHost: false,
+        adultConfirmed: Boolean(metadata.adultConfirmed),
+        connected: true,
+        consent: { sexy: false, challenges: false }
+      };
+      updateConnection('online');
+      conn.on('data', (message) => {
+        if (!message || typeof message !== 'object') return;
+        if (message.type === 'action') {
+          try { processAction('guest', cleanText(message.action, 40), message.payload || {}); }
+          catch (error) {
+            conn.send({ type: 'error', message: error.message || 'That action could not be completed.' });
+            broadcast();
+          }
+        }
+      });
+      conn.on('close', () => {
+        if (getPlayer('guest')) roomState.players.guest.connected = false;
+        partnerConnection = null;
+        updateConnection('offline');
+        broadcast();
+      });
+      conn.on('error', () => toast('The partner connection had a problem.'));
+      broadcast();
+    });
+  }
+
+  function beginHostPeer() {
+    if (!window.Peer) {
+      resetToLanding('The connection library could not load. Check your internet and try again.');
+      return;
+    }
+    const code = roomState.code;
+    peer = new window.Peer(hostPeerId(code), { debug: 0 });
+    updateConnection('connecting');
+    peer.on('open', () => {
+      createRetryCount = 0;
+      updateConnection('online');
+      broadcast();
+    });
+    peer.on('connection', attachHostConnection);
+    peer.on('disconnected', () => {
+      updateConnection('offline');
+      try { peer.reconnect(); } catch { /* no-op */ }
+    });
+    peer.on('error', (error) => {
+      if (error?.type === 'unavailable-id' && createRetryCount < 5) {
+        createRetryCount += 1;
+        try { peer.destroy(); } catch { /* no-op */ }
+        roomState.code = randomCode();
+        beginHostPeer();
+        return;
+      }
+      toast(error?.type === 'network' ? 'The room network is unavailable. Try again.' : 'The room could not be created.');
+      updateConnection('offline');
+    });
+  }
+
+  function beginGuestPeer(code, name, adultConfirmed) {
+    if (!window.Peer) {
+      resetToLanding('The connection library could not load. Check your internet and try again.');
+      return;
+    }
+    role = 'guest';
+    updateConnection('connecting');
+    peer = new window.Peer(undefined, { debug: 0 });
+    peer.on('open', () => {
+      const conn = peer.connect(hostPeerId(code), {
+        reliable: true,
+        metadata: { name: cleanText(name, 28), adultConfirmed: Boolean(adultConfirmed) }
+      });
+      partnerConnection = conn;
+      joinTimeout = setTimeout(() => {
+        if (!conn.open) resetToLanding('That room was not found. Check the five-character code.');
+      }, 12000);
+      conn.on('open', () => {
+        clearTimeout(joinTimeout);
+        updateConnection('online');
+      });
+      conn.on('data', (message) => {
+        if (!message || typeof message !== 'object') return;
+        if (message.type === 'state') {
+          lastPublicState = message.state;
+          render(lastPublicState);
+        } else if (message.type === 'error') {
+          toast(message.message || 'The host rejected that action.');
+        }
+      });
+      conn.on('close', () => {
+        updateConnection('offline');
+        toast('The room closed or the host disconnected.');
+      });
+      conn.on('error', () => resetToLanding('Could not connect to that room.'));
+    });
+    peer.on('error', (error) => {
+      if (error?.type === 'peer-unavailable') {
+        resetToLanding('That room was not found. Check the five-character code.');
+      } else {
+        updateConnection('offline');
+        toast('The connection service is temporarily unavailable.');
+      }
+    });
+  }
+
+  function copyInvite() {
+    const state = role === 'host' ? roomState : lastPublicState;
+    if (!state?.code) return;
+    const url = new URL(window.location.href);
+    url.hash = '';
+    url.search = '';
+    url.searchParams.set('room', state.code);
+    const text = `Join our Deeper Together room: ${state.code}\n${url.toString()}`;
+    navigator.clipboard?.writeText(text).then(
+      () => toast(`Invite copied. Room ${state.code}`),
+      () => toast(`Room code: ${state.code}`)
+    );
+  }
+
+  function emitSettings() {
+    if (role !== 'host' || roomState?.phase !== 'lobby') return;
+    const levels = [...document.querySelectorAll('.level-options input:checked')].map((input) => input.value);
+    dispatch('settings:update', { levels, intimateChallenges: $('hostChallenges').checked });
+  }
+
+  function renderLobby(state) {
+    showView('lobby');
+    $('lobbyLabel').textContent = state.label;
+    $('roomCode').textContent = state.code;
+    $('consentSexy').checked = state.own.consent.sexy;
+    $('consentChallenges').checked = state.own.consent.challenges;
+    $('playerList').innerHTML = state.players.map((player) => `
+      <div class="player-card">
+        <div>
+          <strong>${escapeHtml(player.name)}${player.isHost ? ' · Host' : ''}</strong>
+          <small>${player.consent.sexy ? 'Sexy Deep ✓' : 'Sexy Deep off'} · ${player.consent.challenges ? 'Intimate actions ✓' : 'Actions off'}</small>
+        </div>
+        <span class="player-status ${player.connected ? '' : 'away'}"></span>
+      </div>
+    `).join('');
+
+    $('hostSettings').classList.toggle('hidden', !state.own.isHost);
+    if (state.own.isHost) {
+      document.querySelectorAll('.level-options input').forEach((input) => {
+        input.checked = state.settings.levels.includes(input.value);
+      });
+      $('hostChallenges').checked = state.settings.intimateChallenges;
+    }
+
+    const twoPlayers = state.players.length === 2 && state.players.every((player) => player.connected);
+    $('startGameButton').classList.toggle('hidden', !state.own.isHost);
+    $('startGameButton').disabled = !twoPlayers;
+    $('lobbyStatus').textContent = twoPlayers
+      ? (state.own.isHost ? 'Both connected. Start whenever you are ready.' : 'Both connected. The host can start the game.')
+      : 'Waiting for your partner…';
+  }
+
+  function renderThemes(state) {
+    const themes = state.topThemes || [];
+    $('themeChips').innerHTML = themes.length
+      ? themes.map((item) => `<span class="theme-chip">${escapeHtml(item.tag)}</span>`).join('')
+      : '<span class="empty-theme">Play a few rounds to reveal your themes.</span>';
+    $('roundsPlayed').textContent = state.stats?.roundsPlayed ?? 0;
+    $('skipsCount').textContent = state.stats?.skips ?? 0;
+  }
+
+  function renderQuestionInteraction(state) {
+    const container = $('questionInteraction');
+    const waiting = $('waitingState');
+    const waitingText = $('waitingText');
+    waiting.classList.add('hidden');
+
+    if (state.phase === 'reveal') {
+      const feedbackDone = state.own.feedbackSubmitted;
+      container.innerHTML = `
+        <div class="reveal-box">
+          <div class="reveal-list">
+            ${state.revealedAnswers.map((item) => `
+              <div class="reveal-answer"><strong>${escapeHtml(item.name)}</strong><p>${escapeHtml(item.answer)}</p></div>
+            `).join('')}
+          </div>
+          <p class="feedback-title">Should the game ask more questions like this?</p>
+          <div class="feedback-actions">
+            <button class="feedback-button" data-feedback="-1" ${feedbackDone ? 'disabled' : ''}>Less like this</button>
+            <button class="feedback-button" data-feedback="0" ${feedbackDone ? 'disabled' : ''}>Neutral</button>
+            <button class="feedback-button" data-feedback="1" ${feedbackDone ? 'disabled' : ''}>More like this</button>
+          </div>
+        </div>`;
+      container.querySelectorAll('[data-feedback]').forEach((button) => {
+        button.addEventListener('click', () => dispatch('feedback:submit', { value: Number(button.dataset.feedback) }));
+      });
+      if (feedbackDone) {
+        waiting.classList.remove('hidden');
+        waitingText.textContent = 'Waiting for your partner’s feedback…';
+      }
+      return;
+    }
+
+    if (state.currentPrompt.type === 'challenge') {
+      if (state.challengeReady) {
+        if (state.own.answered) {
+          container.innerHTML = '';
+          waiting.classList.remove('hidden');
+          waitingText.textContent = 'Waiting for your partner to finish…';
+        } else {
+          container.innerHTML = '<div class="challenge-box"><p>You both opted in. Start when ready, and stop at any time.</p><button id="challengeCompleteButton" class="primary-button" type="button">We completed it</button></div>';
+          $('challengeCompleteButton').addEventListener('click', () => dispatch('answer:submit', { answer: 'Completed together' }));
+        }
+        return;
+      }
+      if (state.own.challengeResponse === true) {
+        container.innerHTML = '';
+        waiting.classList.remove('hidden');
+        waitingText.textContent = 'Waiting for your partner to opt in…';
+        return;
+      }
+      container.innerHTML = `
+        <div class="challenge-box">
+          <p>Only continue if this sounds genuinely enjoyable right now. A skip is immediate.</p>
+          <div class="challenge-actions">
+            <button id="acceptChallenge" class="primary-button" type="button">I’m comfortable</button>
+            <button id="declineChallenge" class="danger-button" type="button">Skip this</button>
+          </div>
+        </div>`;
+      $('acceptChallenge').addEventListener('click', () => dispatch('challenge:respond', { accepted: true }));
+      $('declineChallenge').addEventListener('click', () => dispatch('challenge:respond', { accepted: false }));
+      return;
+    }
+
+    if (state.own.answered) {
+      container.innerHTML = '';
+      waiting.classList.remove('hidden');
+      waitingText.textContent = `${state.answeredCount}/2 answers locked. Your answer stays hidden until both submit.`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="answer-box">
+        <textarea id="answerInput" maxlength="500" placeholder="Type privately here, or leave it blank and discuss out loud after both tap ready."></textarea>
+        <div class="answer-actions">
+          <button id="submitAnswerButton" class="primary-button" type="button">Lock my answer</button>
+          <button id="talkOutLoudButton" class="secondary-button" type="button">I’ll answer out loud</button>
+        </div>
+      </div>`;
+    $('submitAnswerButton').addEventListener('click', () => dispatch('answer:submit', { answer: $('answerInput').value }));
+    $('talkOutLoudButton').addEventListener('click', () => dispatch('answer:submit', { answer: '' }));
+  }
+
+  function renderGame(state) {
+    showView('game');
+    $('roundLabel').textContent = `Round ${state.round}`;
+    $('gameRoomLabel').textContent = state.label;
+    $('gameCodeButton').textContent = `Room ${state.code}`;
+    $('levelBadge').textContent = state.currentPrompt.levelLabel;
+    $('promptText').textContent = state.currentPrompt.text;
+    renderThemes(state);
+    renderQuestionInteraction(state);
+  }
+
+  function render(state) {
+    if (!state?.own) return;
+    lastPublicState = state;
+    if (state.phase === 'lobby') renderLobby(state);
+    else renderGame(state);
+  }
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((item) => item.classList.toggle('active', item === tab));
+      document.querySelectorAll('.form-panel').forEach((panel) => panel.classList.remove('active'));
+      $(`${tab.dataset.tab}Form`).classList.add('active');
+    });
+  });
+
+  $('createForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    destroyPeer();
+    role = 'host';
+    const name = cleanText($('createName').value, 28);
+    const label = cleanText($('relationshipLabel').value, 48);
+    const adultConfirmed = $('createAdult').checked;
+    savePlayerDetails({ name, label });
+    roomState = newRoom(randomCode(), name, label, adultConfirmed);
+    render(publicStateFor('host'));
+    beginHostPeer();
+  });
+
+  $('joinForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    destroyPeer();
+    const name = cleanText($('joinName').value, 28);
+    const code = cleanText($('joinCode').value, 5).toUpperCase();
+    if (code.length !== 5) {
+      toast('Enter the full five-character room code.');
+      return;
+    }
+    savePlayerDetails({ name });
+    beginGuestPeer(code, name, $('joinAdult').checked);
+  });
+
+  $('joinCode').addEventListener('input', (event) => {
+    event.target.value = event.target.value.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 5);
+  });
+
+  $('copyCodeButton').addEventListener('click', copyInvite);
+  $('gameCodeButton').addEventListener('click', copyInvite);
+  $('skipButton').addEventListener('click', () => dispatch('round:skip'));
+  $('startGameButton').addEventListener('click', () => {
+    const levels = [...document.querySelectorAll('.level-options input:checked')].map((input) => input.value);
+    dispatch('settings:update', { levels, intimateChallenges: $('hostChallenges').checked });
+    dispatch('game:start');
+  });
+
+  function updateConsent() {
+    dispatch('consent:update', {
+      sexy: $('consentSexy').checked,
+      challenges: $('consentChallenges').checked
+    });
+  }
+
+  $('consentSexy').addEventListener('change', updateConsent);
+  $('consentChallenges').addEventListener('change', updateConsent);
+  document.querySelectorAll('.level-options input').forEach((input) => input.addEventListener('change', emitSettings));
+  $('hostChallenges').addEventListener('change', emitSettings);
+
+  window.addEventListener('beforeunload', () => destroyPeer());
+
+  const saved = loadPlayerDetails();
+  if (saved.name) {
+    $('createName').value = saved.name;
+    $('joinName').value = saved.name;
+  }
+  if (saved.label) $('relationshipLabel').value = saved.label;
+
+  const invitedRoom = new URLSearchParams(window.location.search).get('room');
+  if (invitedRoom) {
+    const code = cleanText(invitedRoom, 5).toUpperCase().replace(/[^A-Z2-9]/g, '');
+    if (code.length === 5) {
+      $('joinCode').value = code;
+      document.querySelector('[data-tab="join"]').click();
+    }
+  }
+
+  updateConnection('offline');
+  showView('landing');
+
+})();
+
+  </script>
+</body>
+</html>
